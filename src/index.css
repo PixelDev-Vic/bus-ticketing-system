@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+
+/* Design tokens — bright azure, glassy white cards, ink tags (from the reference designs) */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-200: #b5d7ff;
+  --color-brand-300: #84bcff;
+  --color-brand-400: #4d9bff;
+  --color-brand-500: #1f7bff;
+  --color-brand-600: #0f62ea;
+  --color-brand-700: #0b4ec2;
+  --color-brand-800: #0e3f96;
+  --color-brand-900: #10336f;
+
+  --color-ink: #0b2559; /* Southline navy */
+  --color-muted: #5b6b82;
+  --color-line: #e3ebf6;
+  --color-mist: #f4f8fd;
+
+  --shadow-card: 0 1px 2px rgb(14 23 38 / 0.04), 0 12px 32px -16px rgb(31 123 255 / 0.28);
+  --shadow-float: 0 24px 48px -20px rgb(15 98 234 / 0.45);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(31 123 255 / 0.7);
+
+  --radius-card: 1.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-mist font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 520px at 50% -180px, rgb(31 123 255 / 0.22), transparent 70%),
+      linear-gradient(180deg, #eaf3ff 0%, #f4f8fd 420px);
+    background-repeat: no-repeat;
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-(--radius-card) border border-white/80 bg-white text-ink shadow-(--shadow-card);
+  }
+  /* Frosted glass on larger screens; phones get a solid tint, since blur is costly to redraw while scrolling. */
+  .glass {
+    @apply border border-white/60 bg-white/95 md:bg-white/70 md:backdrop-blur-xl;
+  }
+  .hero-gradient {
+    background:
+      radial-gradient(600px 300px at 15% 10%, rgb(255 255 255 / 0.14), transparent 60%),
+      radial-gradient(700px 400px at 90% 0%, rgb(132 188 255 / 0.4), transparent 60%),
+      linear-gradient(160deg, #1f7bff 0%, #0f62ea 45%, #0b4ec2 100%);
+  }
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 md:px-6;
+  }
+  /* A sideways-scrolling row of pills. Scrolling clips anything outside the box, so the
+     padding gives the pills' shadows room and the negative margins keep the layout unchanged. */
+  .chip-row {
+    @apply -mx-4 -my-3 flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none];
+  }
+  .tag {
+    @apply inline-flex items-center rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-white;
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* The tilt is part of the resting design, so it stays even when motion is reduced. */
+.float-in {
+  rotate: var(--tilt, 0deg);
+  animation: float-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---------- Motion ----------
+   Strong ease-out curves: movement starts at once, so the app feels quick.
+   Only opacity and transform are animated (cheap for the browser). */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Anything pressable shrinks a little while pressed, so taps feel answered. */
+.press {
+  transition:
+    transform 160ms var(--ease-out-strong),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* New page: a short fade (opacity only, so fixed bars inside the page stay put). */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-in {
+  animation: page-in 200ms ease-out both;
+}
+
+/* Lists: items rise in one after another. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.stagger > * {
+  animation: rise-in 320ms var(--ease-out-strong) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger > :nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+
+/* Notices and results ease in so a new message is noticed. */
+@keyframes nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.nudge-in {
+  animation: nudge-in 220ms var(--ease-out-strong) both;
+}
+
+/* Dialogs: a bottom sheet on phones, a soft pop on larger screens. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.backdrop-in {
+  animation: fade-in 200ms ease-out both;
+}
+.dialog-in {
+  animation: sheet-up 340ms var(--ease-drawer) both;
+}
+@media (min-width: 640px) {
+  .dialog-in {
+    animation: pop-in 200ms var(--ease-out-strong) both;
+  }
+}
+
+/* Closing: quicker than opening, slides back down on phones. */
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.backdrop-out {
+  animation: fade-out 180ms ease-out both;
+}
+.dialog-out {
+  animation: sheet-down 180ms var(--ease-drawer) both;
+}
+@media (min-width: 640px) {
+  .dialog-out {
+    animation: pop-out 150ms ease-out both;
+  }
+}
+
+/* Spinners wait a moment, so quick loads never flash one. */
+.loading-in {
+  animation: fade-in 200ms ease-out 250ms both;
+}
+
+/* The e-ticket rises in once, the QR code follows. */
+@keyframes ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+.ticket-in {
+  animation: ticket-in 450ms var(--ease-out-strong) both;
+}
+.ticket-in-late {
+  animation: fade-in 300ms ease-out 200ms both;
+}
+
+/* Seat-hold timer in its last two minutes: a slow, gentle pulse (opacity only). */
+@keyframes urgent-pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
+.urgent-pulse {
+  animation: urgent-pulse 1.4s ease-in-out infinite;
+}
+
+/* A seat that was just picked pops once. */
+@keyframes seat-pop {
+  from {
+    transform: scale(0.88);
+  }
+}
+.seat-pop {
+  animation: seat-pop 240ms var(--ease-out-strong);
+}
+
+/* Reduced motion: keep gentle fades, drop movement and scaling. */
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *,
+  .nudge-in,
+  .dialog-in,
+  .float-in,
+  .ticket-in {
+    animation-name: fade-in;
+  }
+  .dialog-out {
+    animation-name: fade-out;
+  }
+  .seat-pop,
+  .urgent-pulse {
+    animation: none;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
