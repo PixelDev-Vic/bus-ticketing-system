@@ -28,9 +28,18 @@ export default function Modal({ open, title, children, onClose, footer }) {
     return () => clearTimeout(timer)
   }, [open, mounted])
 
+  // Pages pass a new onClose on every render (each keystroke), so read the latest one from a ref.
+  // Otherwise the effect below re-runs on each keystroke and moves the cursor back to the first field.
+  const closeRef = useRef(onClose)
   useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && onClose?.()
+    closeRef.current = onClose
+  })
+
+  // Runs only when the dialog opens: focus the first field once, Esc closes, page behind can't scroll.
+  // `mounted` is included because the panel only exists after the first render with mounted = true.
+  useEffect(() => {
+    if (!open || !mounted) return
+    const onKey = (e) => e.key === 'Escape' && closeRef.current?.()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     panel.current?.querySelector('input, select, button')?.focus()
@@ -38,7 +47,7 @@ export default function Modal({ open, title, children, onClose, footer }) {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, onClose])
+  }, [open, mounted])
 
   if (!mounted) return null
   const content = lastContent.current
