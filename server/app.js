@@ -6,9 +6,21 @@ import bookingRoutes from './routes/bookings.js'
 import adminRoutes from './routes/admin.js'
 import conductorRoutes from './routes/conductor.js'
 import { runExpiry } from './rules.js'
+import { seedIfEmpty } from './seed.js'
 
 const app = express()
 app.use(express.json({ limit: '100kb' }))
+
+// A new, empty database gets the demo data on the first request (once per server start; retried if it fails).
+let demoData
+app.use('/api', async (_req, _res, next) => {
+  demoData ??= seedIfEmpty().catch((err) => {
+    demoData = null
+    throw err
+  })
+  await demoData
+  next()
+})
 
 // Timed rules (seat hold timer, unpaid reservations) are checked before each request.
 app.use('/api', async (_req, _res, next) => {
