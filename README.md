@@ -28,6 +28,9 @@ npm run dev
 Open http://localhost:5173. With no `DATABASE_URL`, the API uses a built-in local Postgres (PGlite, stored in
 `.pglite/`) and fills it with demo data on first start. `npm run db:seed` resets it.
 
+**Works offline.** After `npm install` (needs internet once), the local version needs no internet: the database,
+font, icons and QR code are all part of the app. Leave `DATABASE_URL` empty in `.env` so it uses the local database.
+
 ## Deploy on Vercel
 
 1. Create a free Postgres database on [Neon](https://neon.tech) (or add Neon from the Vercel Storage tab) and copy its connection string.

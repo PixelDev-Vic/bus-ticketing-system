@@ -2,7 +2,7 @@
 
 /* Design tokens — bright azure, glassy white cards, ink tags (from the reference designs) */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
   --color-brand-50: #eef6ff;
   --color-brand-100: #d9ebff;
