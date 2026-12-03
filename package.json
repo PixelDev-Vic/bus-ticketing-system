@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,cyan \"node --watch server/dev.js\" \"vite\"",
     "build": "vite build",

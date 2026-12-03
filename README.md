@@ -20,13 +20,19 @@ Demo accounts (password for all: `password123`): `juan@busticket.ph` (passenger)
 
 ## Run it locally
 
+Needs [Node.js](https://nodejs.org) 20.19 or newer (22 LTS recommended). Check with `node -v`.
+
 ```bash
 npm install
 npm run dev
 ```
 
 Open http://localhost:5173. With no `DATABASE_URL`, the API uses a built-in local Postgres (PGlite, stored in
-`.pglite/`) and fills it with demo data on first start. `npm run db:seed` resets it.
+`.pglite/`) and fills it with demo data on first start.
+
+**Reset the demo data:** stop `npm run dev` with Ctrl+C first, then run `npm run db:seed`, then `npm run dev` again.
+The reset rebuilds the local database from scratch, so it also fixes it if it ever gets damaged. The sample
+bookings are dated around the day of the reset, so reset on the morning of the demo.
 
 **Works offline.** After `npm install` (needs internet once), the local version needs no internet: the database,
 font, icons and QR code are all part of the app. Leave `DATABASE_URL` empty in `.env` so it uses the local database.
@@ -69,7 +75,8 @@ React page → Axios → `/api/...` → Express route → Postgres → JSON → 
 ## Presentation demo script
 
 Follows the flowchart in order. Every step names the account, what to click, and the decision point it shows.
-Run `npm run db:seed` before presenting so the data is clean. All passwords: `password123`.
+On demo morning: stop the app (Ctrl+C), run `npm run db:seed`, then `npm run dev`, so the data is clean and dated
+today. All passwords: `password123`.
 
 **1. Figure B — Login and authentication (any account)**
 - Log in with both fields empty → "Email is required" / "Password is required" (*both fields filled?*).

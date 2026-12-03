@@ -3,7 +3,7 @@
 import bcrypt from 'bcryptjs'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { exec, query, tx } from './db.js'
+import { exec, query, tx, wipeLocalDb } from './db.js'
 import { addDays, manilaToday, fareFor, makeRefNo } from './rules.js'
 
 // Demo accounts (shown on the Login page). Password for all: password123
@@ -275,8 +275,9 @@ export async function seed({ reset = false } = {}) {
       discounts: ['none', 'student'],
     })
   }
-  const later = nextFor(2, 30) // more than 24 h away: cancelling gives an 80% refund
-  if (later) book({ trip: later, user: juan, names: ['Juan Dela Cruz'], status: 'reserved', method: 'counter' })
+  // Paid and 48 h+ away, so on demo day cancelling it still gives an 80% refund (and a refund request for the admin).
+  const later = nextFor(2, 48)
+  if (later) book({ trip: later, user: juan, names: ['Juan Dela Cruz'], status: 'paid', method: 'gcash' })
 
   await tx(async (q) => {
     // Only one server loads the demo data, even if several start at once.
@@ -389,7 +390,14 @@ export async function seed({ reset = false } = {}) {
 
 // CLI: `npm run db:seed`
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await seed({ reset: true })
-  console.log(`Database reset with demo data. Demo password: ${DEMO_PASSWORD}`)
-  process.exit(0)
+  try {
+    // Locally the database folder is rebuilt from scratch; on Neon the tables are dropped and recreated.
+    const wiped = await wipeLocalDb()
+    await seed({ reset: !wiped })
+    console.log(`Database reset with demo data. Demo password: ${DEMO_PASSWORD}`)
+    process.exit(0)
+  } catch (err) {
+    console.error(`\nCould not reset the database: ${err.message}\n`)
+    process.exit(1)
+  }
 }
